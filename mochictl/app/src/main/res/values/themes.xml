@@ -1,0 +1,13 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <!--
+      没有 Theme.DeviceDefault.DayNight.NoActionBar 这个系统样式，
+      DayNight 只有不带 NoActionBar 的版本，标题栏要自己关掉。
+    -->
+    <style name="Theme.Op15Control" parent="android:Theme.DeviceDefault.DayNight">
+        <item name="android:windowActionBar">false</item>
+        <item name="android:windowNoTitle">true</item>
+        <item name="android:windowBackground">@android:color/black</item>
+    </style>
+    <color name="ic_launcher_background">#0A5CFF</color>
+</resources>

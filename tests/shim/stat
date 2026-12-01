@@ -1,0 +1,95 @@
+#!/usr/bin/env python3
+"""
+macOS 上的 GNU `stat -c` 兼容层。
+
+模块代码是给 Android 的 toybox stat 写的（GNU 风格 `-c FORMAT`），
+而 macOS 自带的是 BSD stat（`-f FORMAT`），两边格式字符完全不同。
+只为了能在本机跑通端到端测试，这里实现模块实际用到的那几个占位符：
+
+    %s  大小        %Y  mtime        %n  路径
+    %u  uid         %g  gid          %a  权限
+    -f -c %T        文件系统类型（测试里统一返回 hfs）
+
+不要在生产环境里用这个文件。
+"""
+import os
+import sys
+
+
+def main():
+    argv = sys.argv[1:]
+    if not argv:
+        os.execv("/usr/bin/stat", ["stat"])
+
+    fs_mode = False
+    follow = False
+    if argv[0] == "-L":
+        follow = True
+        argv = argv[1:]
+    if argv[0] == "-f":
+        fs_mode = True
+        argv = argv[1:]
+
+    if not argv or argv[0] != "-c":
+        os.execv("/usr/bin/stat", ["stat"] + sys.argv[1:])
+
+    argv = argv[1:]
+    if not argv:
+        sys.exit(1)
+
+    fmt = argv[0]
+    files = argv[1:]
+
+    if fs_mode:
+        # 模块只用它判断是不是 vfat（FAT32 分卷），测试里不需要真实值
+        for _ in files:
+            print("hfs")
+        sys.exit(0)
+
+    def render(path, st):
+        out = []
+        i = 0
+        n = len(fmt)
+        while i < n:
+            c = fmt[i]
+            if c == "%" and i + 1 < n:
+                k = fmt[i + 1]
+                if k == "s":
+                    out.append(str(st.st_size))
+                elif k == "Y":
+                    out.append(str(int(st.st_mtime)))
+                elif k == "d":
+                    out.append(str(st.st_dev))
+                elif k == "i":
+                    out.append(str(st.st_ino))
+                elif k == "n":
+                    out.append(path)
+                elif k in ("u", "U"):
+                    out.append(str(st.st_uid))
+                elif k in ("g", "G"):
+                    out.append(str(st.st_gid))
+                elif k == "a":
+                    out.append(oct(st.st_mode & 0o777)[2:])
+                elif k == "%":
+                    out.append("%")
+                else:
+                    out.append("%" + k)
+                i += 2
+            else:
+                out.append(c)
+                i += 1
+        return "".join(out)
+
+    rc = 0
+    for f in files:
+        try:
+            st = os.stat(f) if follow else os.lstat(f)
+        except OSError:
+            rc = 1
+            continue
+        sys.stdout.write(render(f, st) + "\n")
+    sys.exit(rc)
+
+
+if __name__ == "__main__":
+    main()

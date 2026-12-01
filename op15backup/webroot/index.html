@@ -1,0 +1,78 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover,user-scalable=no">
+<meta name="color-scheme" content="dark">
+<title>OP15 备份</title>
+<link rel="stylesheet" href="style.css">
+</head>
+<body>
+<div class="wrap">
+  <header>
+    <div class="h1">OP15 备份</div>
+    <div class="ver" id="ver">v—</div>
+    <div class="sub" id="model">读取中…</div>
+  </header>
+
+  <div class="card">
+    <div class="row"><span class="k">移动硬盘</span><span class="v" id="disk">检测中…</span></div>
+    <div class="row"><span class="k">快照</span><span class="v" id="snap">—</span></div>
+    <div class="row"><span class="k">硬盘可用</span><span class="v" id="free">—</span></div>
+  </div>
+
+  <div class="pcard" id="pcard">
+    <div class="phead">
+      <span class="pd"></span>
+      <span class="ph" id="pphase">准备中</span>
+      <span class="pp" id="ppct"></span>
+    </div>
+    <div class="ptrack" id="ptrack"><i id="pfill"></i></div>
+    <div class="pfoot">
+      <span id="pbytes">0 B</span>
+      <span class="sp2" id="pspeed">—</span>
+    </div>
+    <div class="pfoot2">
+      <span id="pitem"></span>
+      <span id="peta"></span>
+    </div>
+  </div>
+
+  <div class="grid">
+    <button class="btn primary" id="bIncr">立即备份<small>只备新增与改动</small></button>
+    <button class="btn" id="bFull">全量备份<small>重打一份基线</small></button>
+    <button class="btn" id="bRestore">还原最新<small>自动补链</small></button>
+    <button class="btn" id="bDoctor">环境自检<small>root / 硬盘 / tar</small></button>
+  </div>
+
+  <div class="grid3">
+    <button class="btn mini" id="bList">快照列表</button>
+    <button class="btn mini" id="bLogs">查看日志</button>
+    <button class="btn mini" id="bPrune">清理旧快照</button>
+  </div>
+
+  <div class="sec">按快照还原<button id="bReload">刷新</button></div>
+  <div class="snaps" id="snaps"><div class="snap"><span class="nm muted">暂无数据</span></div></div>
+
+  <div class="sec">运行输出</div>
+  <div class="console">
+    <div class="chead"><span class="dot" id="dot"></span><span id="ctitle">空闲</span>
+      <span class="sp"></span><button id="bClear">清空</button></div>
+    <pre id="out">点上面的按钮开始。首次备份是完整跑一遍，之后只备份新增和改动的内容。</pre>
+  </div>
+
+  <div class="hint" id="hint">插上硬盘会自动开始备份（默认开启）</div>
+  <div class="diag" id="diag">正在检测运行环境…</div>
+</div>
+
+<div class="mask" id="mask">
+  <div class="dlg">
+    <h3 id="dt">确认</h3>
+    <p id="dm"></p>
+    <div class="bs"><button id="dNo">取消</button><button class="go" id="dYes">确定</button></div>
+  </div>
+</div>
+
+<script src="app.js"></script>
+</body>
+</html>

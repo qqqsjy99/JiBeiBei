@@ -1,0 +1,121 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!--
+  机备备图标：手机 → 移动硬盘。
+
+  拟物靠三样东西，不靠笔画多：
+    1. 材质对比 —— 手机是白玻璃（浅渐变 + 深描边），硬盘是深色金属（上浅下深的高光渐变）；
+    2. 面 —— 硬盘顶面一条亮边、底缘一条暗边，它就成了有厚度的一块实物，
+       而不是一条深色圆角矩形；
+    3. 一个焦点 —— 右侧那颗绿指示灯带微弱光晕，是全图唯一的彩色。
+
+  ⚠ 尺寸是按「实测的圆形遮罩」定的，不是按标准安全区：
+  ColorOS 应用详情页 / 圆形图标主题会把图层再放大后裁圆，等效半径约 33（画布 108，圆心 54）。
+  硬盘比手机宽，最先撞到圆界的是它的两个下角 —— 底边 y=78 处圆的弦宽约 45.3，
+  所以宽度定成 43，左右各留 1.15 的余量。按标准 72 安全区（弦宽 48.7）算会难看地被切角。
+-->
+<vector xmlns:android="http://schemas.android.com/apk/res/android"
+    xmlns:aapt="http://schemas.android.com/aapt"
+    android:width="108dp"
+    android:height="108dp"
+    android:viewportWidth="108"
+    android:viewportHeight="108">
+
+    <!-- 手机外壳 -->
+    <path
+        android:pathData="M51.2,27.5 H56.8 A4.2,4.2 0 0 1 61,31.7 V42.3 A4.2,4.2 0 0 1 56.8,46.5 H51.2 A4.2,4.2 0 0 1 47,42.3 V31.7 A4.2,4.2 0 0 1 51.2,27.5 Z"
+        android:strokeColor="#FF8B94A3"
+        android:strokeWidth="1.1">
+        <aapt:attr name="android:fillColor">
+            <gradient
+                android:type="linear"
+                android:startX="47" android:startY="27.5"
+                android:endX="51.9" android:endY="46.5">
+                <item android:offset="0" android:color="#FFFFFFFF" />
+                <item android:offset="0.55" android:color="#FFEEF1F6" />
+                <item android:offset="1" android:color="#FFBFC8D6" />
+            </gradient>
+        </aapt:attr>
+    </path>
+
+    <!-- 屏幕玻璃：斜向渐变，模仿一点反光 -->
+    <path
+        android:pathData="M51,29.6 H57 A1.9,1.9 0 0 1 58.9,31.5 V42 A1.9,1.9 0 0 1 57,43.9 H51 A1.9,1.9 0 0 1 49.1,42 V31.5 A1.9,1.9 0 0 1 51,29.6 Z">
+        <aapt:attr name="android:fillColor">
+            <gradient
+                android:type="linear"
+                android:startX="51.06" android:startY="29.6"
+                android:endX="56.94" android:endY="43.9">
+                <item android:offset="0" android:color="#FFD6E0EE" />
+                <item android:offset="0.5" android:color="#FFEDF2F9" />
+                <item android:offset="1" android:color="#FFCFD9E8" />
+            </gradient>
+        </aapt:attr>
+    </path>
+
+    <!-- 听筒 -->
+    <path
+        android:pathData="M51.85,28.5 H56.35 A0.55,0.55 0 0 1 56.9,29.05 A0.55,0.55 0 0 1 56.35,29.6 H51.85 A0.55,0.55 0 0 1 51.3,29.05 A0.55,0.55 0 0 1 51.85,28.5 Z"
+        android:fillColor="#FF8B94A3" />
+
+    <!-- 下行箭头 -->
+    <path
+        android:pathData="M54,48.8 V53.2"
+        android:strokeColor="#FF4F5866"
+        android:strokeWidth="4"
+        android:strokeLineCap="round" />
+    <path
+        android:pathData="M49.4,51.2 L54,55.8 L58.6,51.2"
+        android:strokeColor="#FF4F5866"
+        android:strokeWidth="4"
+        android:strokeLineCap="round"
+        android:strokeLineJoin="round" />
+
+    <!-- 硬盘主体 -->
+    <path
+        android:pathData="M38,58.5 H70 A5.5,5.5 0 0 1 75.5,64 V72.5 A5.5,5.5 0 0 1 70,78 H38 A5.5,5.5 0 0 1 32.5,72.5 V64 A5.5,5.5 0 0 1 38,58.5 Z">
+        <aapt:attr name="android:fillColor">
+            <gradient
+                android:type="linear"
+                android:startX="0" android:startY="58.5"
+                android:endX="0" android:endY="78">
+                <item android:offset="0" android:color="#FF6B7280" />
+                <item android:offset="0.12" android:color="#FF424954" />
+                <item android:offset="0.6" android:color="#FF282D35" />
+                <item android:offset="1" android:color="#FF101216" />
+            </gradient>
+        </aapt:attr>
+    </path>
+
+    <!-- 顶面亮边 / 底缘暗边：一亮一暗，厚度就出来了 -->
+    <path
+        android:pathData="M38,59.3 H70"
+        android:strokeColor="#73AEB6C3"
+        android:strokeWidth="0.85"
+        android:strokeLineCap="round" />
+    <path
+        android:pathData="M38,77.2 H70"
+        android:strokeColor="#61000000"
+        android:strokeWidth="1"
+        android:strokeLineCap="round" />
+
+    <!-- 卡槽 -->
+    <path
+        android:pathData="M37.75,67.1 H46.05 A1.25,1.25 0 0 1 47.3,68.35 A1.25,1.25 0 0 1 46.05,69.6 H37.75 A1.25,1.25 0 0 1 36.5,68.35 A1.25,1.25 0 0 1 37.75,67.1 Z"
+        android:fillColor="#FF78818F" />
+
+    <!-- 指示灯：光晕 + 灯芯 -->
+    <path android:pathData="M69.8,63.3 a4.9,4.9 0 1,0 0,9.8 a4.9,4.9 0 1,0 0,-9.8">
+        <aapt:attr name="android:fillColor">
+            <gradient
+                android:type="radial"
+                android:centerX="69.8" android:centerY="68.2"
+                android:gradientRadius="4.9">
+                <item android:offset="0" android:color="#803DDC84" />
+                <item android:offset="1" android:color="#003DDC84" />
+            </gradient>
+        </aapt:attr>
+    </path>
+    <path
+        android:pathData="M69.8,65.85 a2.35,2.35 0 1,0 0,4.7 a2.35,2.35 0 1,0 0,-4.7"
+        android:fillColor="#FF3DDC84" />
+</vector>

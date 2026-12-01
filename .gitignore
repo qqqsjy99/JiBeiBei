@@ -1,0 +1,32 @@
+# Public source import. Everything outside the explicitly included source and
+# documentation paths stays local.
+*
+
+!.gitattributes
+!.gitignore
+!README.md
+!CHANGELOG.md
+!mochictl/
+!mochictl/**
+!op15backup/
+!op15backup/**
+!tests/
+!tests/**
+!docs/
+!docs/**
+
+# Android/Gradle local state and generated files
+mochictl/.gradle/
+mochictl/**/build/
+mochictl/local.properties
+mochictl/app/src/main/assets/op15/
+
+# Build outputs and secrets
+**/*.apk
+**/*.aab
+**/*.apks
+**/*.zip
+**/*.jks
+**/*.keystore
+**/*.log
+**/.DS_Store

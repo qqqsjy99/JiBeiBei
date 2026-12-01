@@ -1,0 +1,113 @@
+#!/system/bin/sh
+# OP15 一键备份 - 命令行入口
+
+BASE=${OP15_BASE:-/data/adb/op15_backup}
+
+if [ ! -f "$BASE/lib/common.sh" ]; then
+    echo "OP15Backup: 运行目录缺失，请重新刷入模块" >&2
+    exit 1
+fi
+
+. "$BASE/lib/environment.sh" || exit 8
+op15_global_mounts "$BASE/bin/op15backup" "$@" || exit $?
+. "$BASE/lib/common.sh"
+. "$BASE/lib/manifest.sh"
+. "$BASE/lib/backup.sh"
+. "$BASE/lib/restore.sh"
+. "$BASE/lib/safety.sh"
+. "$BASE/lib/ui.sh"
+. "$BASE/lib/removed.sh"
+. "$BASE/lib/selection.sh"
+. "$BASE/lib/changes.sh"
+. "$BASE/lib/logs.sh"
+. "$BASE/lib/plan.sh"
+. "$BASE/lib/connection.sh"
+. "$BASE/lib/wechat.sh"
+. "$BASE/lib/preview.sh"
+. "$BASE/lib/vault.sh"
+
+CMD="$1"
+[ "$#" -gt 0 ] && shift
+
+case "$CMD" in
+    # One visible backup action must cover ordinary selected data and the
+    # selected playable private-vault videos. Automatic backup uses this same
+    # entry, so both paths obey one range and one completion contract.
+    backup|bk)      cmd_backup_all "$@" ;;
+    restore|rs)     cmd_restore "$@" ;;
+    restore-plan|plan) cmd_restore_plan "$@" ;;
+    restore-safety-list) cmd_restore_safety_list ;;
+    restore-rollback) cmd_restore_rollback "$@" ;;
+    health|verify|check-snapshots) cmd_health "$@" ;;
+    list|ls)        cmd_list "$@" ;;
+    changes)        cmd_changes "$@" ;;
+    disks|_disks)   cmd_disks ;;
+    status|st)      cmd_status ;;
+    logs|log)       cmd_logs ;;
+    log-list)       cmd_log_list ;;
+    log-read)       cmd_log_read "$@" ;;
+    log-clear)      cmd_log_clear "$@" ;;
+    prune)          cmd_prune ;;
+    delete|rm|del)  cmd_delete "$@" ;;
+    rmitem)         cmd_rmitem "$@" ;;
+    unrmitem)       cmd_unrmitem "$@" ;;
+    lsrm|removed)   cmd_lsrm ;;
+    doctor|check)   cmd_doctor ;;
+    preflight)      cmd_preflight ;;
+    info|_info)     cmd_info ;;
+    ack)           rm -f "$STATE/task.done" ;;
+    clear-progress) cmd_clear_progress ;;
+    catalog)       cmd_catalog ;;
+    volumes)       cmd_volumes ;;
+    connection)    cmd_connection ;;
+    external-size) cmd_external_size "$@" ;;
+    media-export)  cmd_media_export "$@" ;;
+    media-export-all) cmd_media_export_all "$@" ;;
+    vault-plan)    cmd_vault_plan ;;
+    vault-export)  cmd_vault_export "$@" ;;
+    backup-plan)   cmd_backup_plan ;;
+    cancel-task)   cmd_cancel_task ;;
+    _capacity-worker) cmd_backup_plan_worker ;;
+    select)        cmd_select "$@" ;;
+    external-policy) cmd_external_policy "$@" ;;
+    backup-review) cmd_backup_review ;;
+    wechat-auto)   cmd_wechat_auto "$@" ;;
+    setconf)       cmd_setconf "$@" ;;
+    restart-watch) cmd_restart_watch "$@" ;;
+    _detect)        find_ssd_mount ;;
+    ""|-h|--help|help) usage ;;
+    *) echo "未知命令: $CMD"; echo ""; usage; exit 2 ;;
+esac
+_entry_rc=$?
+# 不挂 EXIT trap，避免 Android mksh 的命令替换子壳提前释放主锁。
+# 高频 info 轮询与百万文件扫描的临时文件，在命令结束后按 PID 清理。
+rm -f "$STATE/.config.clean.$$" "$STATE/.mf.raw.$$" "$STATE/.mf.prepare.$$" "$STATE/.mf.stat.$$" "$STATE/.mf.error.$$" \
+    "$STATE/.mf.diff.$$" "$STATE/.mf.cache.$$" "$STATE/.mf.apks.$$" \
+    "$STATE/.mf.repair.paths.$$" "$STATE/.mf.repair.bad.$$" \
+    "$STATE/.mf.repair.replacements.$$" "$STATE/.mf.repair.one-paths.$$" \
+    "$STATE/.mf.repair.one-stats.$$" "$STATE/.mf.repair.merged.$$" \
+    "$STATE/.pkgpaths.$$" "$STATE/.pkgpaths.raw.$$" "$STATE/.pkgs.$$" \
+    "$STATE/.pkgs.raw.$$" "$STATE/.apkpaths.$$" "$STATE/.restore.list.$$" \
+    "$STATE/.restore.expected.$$" "$STATE/.doctor-pm.$$" \
+    "$STATE/.plan-expected.$$" \
+    "$STATE/.visibility.$$" "$STATE/.preflight-pkgs.$$" \
+    "$STATE/.pm-status.$$" \
+    "$STATE/.estimate-roots.$$" "$STATE/.estimate-caches.$$" \
+    "$STATE/.scan-pkgs.$$" "$STATE/.scan-counts.$$" \
+    "$STATE/.scan-removed.$$" "$STATE/.scan-plan.$$" \
+    "$STATE/.stable.paths.$$" "$STATE/.stable.raw.$$" \
+    "$STATE/.stable.actual.$$" "$STATE/.stable.expected.$$" \
+    "$STATE/.stable.actual.$$.unsorted" "$STATE/.stable.expected.$$.unsorted" 2>/dev/null
+case "$_entry_rc" in
+    0) _run_status=done ;;
+    6) _run_status=warning ;;
+    130|143) _run_status=cancel ;;
+    *) _run_status=error ;;
+esac
+task_run_finalize "$_entry_rc" "$_run_status" 2>/dev/null || :
+if [ "${OP15_BG_ACTIVE:-0}" = 1 ]; then
+    printf '%s\n' "$_entry_rc" > "${OP15_BG_DONE:-$STATE/task.done}"
+    OP15_BG_FINISH=1
+    release_lock
+fi
+exit "$_entry_rc"

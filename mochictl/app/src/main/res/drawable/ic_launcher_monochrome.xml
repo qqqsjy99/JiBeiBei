@@ -1,0 +1,35 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!--
+  Android 13 主题图标用的单色版本。
+  主题图标只有一种颜色，渐变和光晕都会丢，所以只留形状：
+  手机用描边、硬盘用实心块（卡槽用 evenOdd 挖空）、箭头用描边，
+  靠「描边 / 实心」的对比维持层级，不靠颜色。尺寸与彩色版一致。
+-->
+<vector xmlns:android="http://schemas.android.com/apk/res/android"
+    android:width="108dp"
+    android:height="108dp"
+    android:viewportWidth="108"
+    android:viewportHeight="108">
+
+    <path
+        android:pathData="M51.2,27.5 H56.8 A4.2,4.2 0 0 1 61,31.7 V42.3 A4.2,4.2 0 0 1 56.8,46.5 H51.2 A4.2,4.2 0 0 1 47,42.3 V31.7 A4.2,4.2 0 0 1 51.2,27.5 Z"
+        android:strokeColor="#FFFFFFFF"
+        android:strokeWidth="2.8" />
+
+    <path
+        android:pathData="M54,48.8 V53.2"
+        android:strokeColor="#FFFFFFFF"
+        android:strokeWidth="4"
+        android:strokeLineCap="round" />
+    <path
+        android:pathData="M49.4,51.2 L54,55.8 L58.6,51.2"
+        android:strokeColor="#FFFFFFFF"
+        android:strokeWidth="4"
+        android:strokeLineCap="round"
+        android:strokeLineJoin="round" />
+
+    <path
+        android:fillType="evenOdd"
+        android:fillColor="#FFFFFFFF"
+        android:pathData="M38,58.5 H70 A5.5,5.5 0 0 1 75.5,64 V72.5 A5.5,5.5 0 0 1 70,78 H38 A5.5,5.5 0 0 1 32.5,72.5 V64 A5.5,5.5 0 0 1 38,58.5 Z M37.75,67.1 H46.05 A1.25,1.25 0 0 1 47.3,68.35 A1.25,1.25 0 0 1 46.05,69.6 H37.75 A1.25,1.25 0 0 1 36.5,68.35 A1.25,1.25 0 0 1 37.75,67.1 Z" />
+</vector>

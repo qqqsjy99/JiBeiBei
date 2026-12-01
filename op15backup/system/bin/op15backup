@@ -1,0 +1,7 @@
+#!/system/bin/sh
+# 由 Magisk 挂载到 /system/bin/op15backup 的入口
+if [ -f /data/adb/op15_backup/bin/op15backup ]; then
+    exec /system/bin/sh /data/adb/op15_backup/bin/op15backup "$@"
+fi
+echo "OP15Backup: 未安装或未部署，请重新刷入模块" >&2
+exit 1

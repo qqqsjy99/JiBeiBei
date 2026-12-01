@@ -1,0 +1,6 @@
+id=op15backup
+name=OP15 一键备份 (OnePlus 15 Backup)
+version=v1.5.76
+versionCode=15076
+author=WorkBuddy
+description=插上移动硬盘自动/一键增量备份与还原（应用数据、用户文件、APK），快照式文件级增量，可按任意历史快照还原。点模块卡片的「打开」进入控制面板，「执行」立刻备份。

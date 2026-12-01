@@ -1,0 +1,59 @@
+#!/system/bin/sh
+# 从 APK 缓存部署脚本；与备份/还原共用主锁，最后才提交 VERSION。
+SRC="${1:-}"
+BASE=${OP15_BASE:-/data/adb/op15_backup}
+MODULE_DIR=${OP15_MODULE_DIR:-/data/adb/modules/op15backup}
+MODULE_UPDATE_DIR=${OP15_MODULE_UPDATE_DIR:-/data/adb/modules_update/op15backup}
+[ -f "$SRC/lib/common.sh" ] && [ -f "$SRC/VERSION" ] && [ -f "$SRC/module.prop" ] ||
+    { echo "脚本资源缺失：common.sh、VERSION 或 module.prop" >&2; exit 2; }
+. "$SRC/lib/common.sh"
+acquire_lock || { echo "任务运行中，脚本更新已延后"; exit 3; }
+STAGE="$BASE/.deploy.$$"
+mkdir -p "$STAGE" || { release_lock; exit 1; }
+
+sync_module_props() {
+    local md tmp
+    for md in "$MODULE_DIR" "$MODULE_UPDATE_DIR"; do
+        [ -f "$md/module.prop" ] || continue
+        [ "$(sed -n 's/^id=//p' "$md/module.prop" | head -n 1)" = op15backup ] || continue
+        tmp="$md/.module.prop.$$"
+        if cp "$SRC/module.prop" "$tmp" && chmod 644 "$tmp" && mv -f "$tmp" "$md/module.prop"; then
+            continue
+        fi
+        rm -f "$tmp"
+        echo "模块 $md 的版本信息更新失败；运行引擎已更新，模块卡片版本可能仍旧" >&2
+    done
+}
+
+DEPLOY_STEP="复制资源"
+deploy_abort() {
+    echo "脚本部署失败，阶段：$DEPLOY_STEP；旧版本将保留" >&2
+    for part in lib bin; do
+        if [ -d "$STAGE/old-$part" ]; then
+            rm -rf "$BASE/$part"
+            mv "$STAGE/old-$part" "$BASE/$part"
+        fi
+    done
+    rm -rf "$STAGE"
+    release_lock
+    exit 1
+}
+trap 'deploy_abort' INT TERM HUP
+cp -R "$SRC/lib" "$STAGE/lib" && cp -R "$SRC/bin" "$STAGE/bin" || deploy_abort
+chmod 755 "$STAGE/bin/"* && chmod 644 "$STAGE/lib/"*.sh || deploy_abort
+DEPLOY_STEP="切换运行目录"
+for part in lib bin; do
+    if [ -d "$BASE/$part" ]; then
+        mv "$BASE/$part" "$STAGE/old-$part" || deploy_abort
+    fi
+    mv "$STAGE/$part" "$BASE/$part" || deploy_abort
+done
+if [ ! -f "$CFG" ]; then
+    cp "$SRC/config/config.conf" "$CFG" || deploy_abort
+fi
+DEPLOY_STEP="提交版本"
+cp "$SRC/VERSION" "$STAGE/VERSION" && mv -f "$STAGE/VERSION" "$BASE/VERSION" || deploy_abort
+rm -rf "$STAGE"
+release_lock
+sync_module_props
+cat "$BASE/VERSION"

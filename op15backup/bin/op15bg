@@ -1,0 +1,95 @@
+#!/system/bin/sh
+# 在后台跑一次 op15backup，退出码写到 done 文件。
+#
+# 为什么需要它：
+#   首次全量要写约 190GB，跑几个小时。不管是模块卡片的「执行」，
+#   还是面板上的按钮，只要进程还挂在调用方的会话里，控制台一关
+#   （切后台、界面刷新、管理器回收 WebView）就可能把同一个进程组整个收走，
+#   几个小时的写入直接白费，还留下半截 .tmp 目录占空间。
+#   setsid 另开一个会话后进程归 init 接管，与调用方彻底脱钩。
+#
+# 用法：
+#   op15bg backup            # 后台跑增量
+#   op15bg backup --full     # 后台跑全量
+#   op15bg restore latest --yes
+# 输出写进 $BASE/state/task.log，退出码写进 $BASE/state/task.done。
+
+BASE=${OP15_BASE:-/data/adb/op15_backup}
+LOG=${OP15_BG_LOG:-$BASE/state/task.log}
+DONE=${OP15_BG_DONE:-$BASE/state/task.done}
+ENTRY="$BASE/bin/op15backup"
+# 真机上是 /system/bin/sh；留出变量只为了能在电脑上跑同一套脚本
+SH=${OP15_SH:-/system/bin/sh}
+
+. "$BASE/lib/environment.sh" || exit 8
+op15_global_mounts "$BASE/bin/op15bg" "$@" || exit $?
+
+# ---- 子进程模式：真正干活 ----
+if [ "$1" = "--child" ]; then
+    shift
+    if [ ! -f "$ENTRY" ]; then
+        echo "入口缺失：$ENTRY" > "$LOG"
+        echo 127 > "$DONE"
+        exit 127
+    fi
+    . "$BASE/lib/common.sh"
+    if ! acquire_lock; then
+        [ -n "${OP15_BG_ACK:-}" ] && printf '3\n' > "$OP15_BG_ACK"
+        exit 3
+    fi
+    # 只有取得主锁的任务才能清空共享日志和完成码。
+    # 两个启动请求挨得很近时，失败者不能覆盖赢家的输出。
+    task_run_migrate_current || :
+    task_run_begin "$@" || {
+        echo "无法建立独立任务记录" > "$LOG"
+        echo 1 > "$DONE"
+        exit 1
+    }
+    rm -f "$DONE"
+    : > "$LOG"
+    export OP15_LOCK_HELD=$$
+    export OP15_BG_LOG="$LOG" OP15_BG_DONE="$DONE" OP15_BG_ACTIVE=1
+    [ -n "${OP15_BG_ACK:-}" ] && printf '0\n' > "$OP15_BG_ACK"
+    exec "$SH" "$ENTRY" "$@" > "$LOG" 2>&1
+fi
+
+mkdir -p "$BASE/state" 2>/dev/null
+
+# 已经有任务在跑就直接返回，绝不清空日志 ——
+# 那份日志正是用户/面板此刻在看的进度，清掉等于把进度弄丢了。
+_lp=$(cat "$BASE/state/backup.lock/pid" 2>/dev/null)
+case "$_lp" in ''|*[!0-9]*) _lp="" ;; esac
+if [ -n "$_lp" ] && kill -0 "$_lp" 2>/dev/null; then
+    echo "已有任务在运行（pid ${_lp}），不重复启动"
+    # 必须和 backup.sh 里抢锁失败一样用 3：watch.sh 靠这个码区分「撞上别人在跑」
+    # 和「真的失败」。返回 0 的话它会记一条「自动备份完成」，然后这块盘这次插上
+    # 就再也不会重试了 —— 明明什么都没备份。
+    exit 3
+fi
+
+# $0 可能是相对路径（通过 PATH 调用时），那样 setsid 重启后会找不到脚本
+_self="$0"
+case "$_self" in
+    */*) ;;
+    *) _self="$BASE/bin/op15bg" ;;
+esac
+OP15_BG_ACK="$BASE/state/.bg-start.$$"
+export OP15_BG_ACK
+
+if command -v setsid >/dev/null 2>&1; then
+    setsid "$SH" "$_self" --child "$@" >/dev/null 2>&1 < /dev/null &
+else
+    "$SH" "$_self" --child "$@" >/dev/null 2>&1 < /dev/null &
+fi
+_wait=0
+while [ ! -s "$OP15_BG_ACK" ] && [ "$_wait" -lt 30 ]; do
+    sleep 0.1
+    _wait=$((_wait + 1))
+done
+_start_rc=$(cat "$OP15_BG_ACK" 2>/dev/null)
+rm -f "$OP15_BG_ACK"
+case "$_start_rc" in
+    0) exit 0 ;;
+    3) echo "已有任务在运行，不重复启动"; exit 3 ;;
+    *) echo "后台任务未能确认启动，请查看日志"; exit 1 ;;
+esac
